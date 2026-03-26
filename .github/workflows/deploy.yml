@@ -1,0 +1,41 @@
+name: Deploy to Shared Hosting
+
+on:
+  push:
+    branches:
+      - main  # main branch-এ push হলে চালু হবে
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Code checkout
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      # Step 2: PHP setup
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      # Step 3: Composer install
+      - name: Install Dependencies
+        run: composer install --no-dev --optimize-autoloader
+
+      # Step 4: FTP দিয়ে Shared Hosting-এ upload
+      - name: Deploy via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./
+          server-dir: /public_html/  # তোমার hosting path
+
+
+
+
+
+# this is for CI/CD pipeline to deploy code to shared hosting using FTP. It checks out the code, sets up PHP, installs dependencies using Composer, and then uploads the code to the server using FTP. Make sure to add your FTP credentials as secrets in your GitHub repository for this to work.
